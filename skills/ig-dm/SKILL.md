@@ -6,7 +6,13 @@ description: >-
   when the user says "DM this person", "what do I send them", "outreach
   message", "how do I follow up", "pitch this brand", or is reaching out to
   someone specific.
+  Korean requests too, such as "DM 보내줘", "뭐라고 보내지", "협업 제안", "팔로업 메시지".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-dm
 

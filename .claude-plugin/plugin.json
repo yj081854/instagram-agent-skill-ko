@@ -1,13 +1,13 @@
 {
-  "name": "instagram-agent",
-  "description": "Thirteen Claude skills that run an Instagram account: Reels off 26 hook formulas with a scored hook and a timed beat sheet, a research skill that finds what is working in your niche and ranks it by outlier multiple, captions linted against the feed truncation, carousels, stories, profile score, weekly plan, comments, replies, DMs, repurposing, audits, and a humanizer that strips the AI fingerprint before anything ships.",
-  "version": "1.0.0",
+  "name": "instagram-agent-ko",
+  "description": "인스타그램 계정 운영을 돕는 클로드 스킬 13개 (한국어판). 26가지 훅 공식 기반 릴스 대본과 훅 점수, 비트 시트, 내 분야 바이럴 릴스 분석, 캡션 검사, 캐러셀, 스토리, 프로필 채점, 주간 계획, 댓글, 답장, DM, 재가공, 성과 분석, AI 티 제거. Korean edition of Jake Schincariol's instagram-agent-skill.",
+  "version": "1.0.0-ko.1",
   "author": {
-    "name": "Jake Schincariol",
-    "url": "https://opusjake.ai"
+    "name": "ywn6002-pixel",
+    "url": "https://github.com/ywn6002-pixel"
   },
-  "homepage": "https://github.com/Jakeschincariol/instagram-agent-skill",
-  "repository": "https://github.com/Jakeschincariol/instagram-agent-skill",
+  "homepage": "https://github.com/ywn6002-pixel/instagram-agent-skill-ko",
+  "repository": "https://github.com/ywn6002-pixel/instagram-agent-skill-ko",
   "license": "MIT",
-  "keywords": ["instagram", "reels", "content", "writing", "humanizer", "social", "marketing"]
+  "keywords": ["instagram", "reels", "korean", "한국어", "릴스", "content", "humanizer", "marketing"]
 }

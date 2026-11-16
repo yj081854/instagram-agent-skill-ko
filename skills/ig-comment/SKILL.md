@@ -5,7 +5,13 @@ description: >-
   person with an opinion, not a bot. Use when the user pastes a post or a reel
   and wants a comment, says "comment on this", "engage with this", "what do I
   say here", or wants a batch for their daily engagement round.
+  Korean requests too, such as "이 게시물에 댓글 달아줘", "소통 댓글".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-comment
 

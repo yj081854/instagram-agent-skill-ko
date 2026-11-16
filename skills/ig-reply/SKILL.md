@@ -5,7 +5,13 @@ description: >-
   the ones worth answering, sorted by which ones are. Use when the user pastes
   their comments, says "reply to these", "handle my comments", "someone said X
   on my reel", or is dealing with a critic, a hater or a lead in the comments.
+  Korean requests too, such as "댓글에 답장해줘", "악플 대응", "댓글 정리해줘".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-reply
 

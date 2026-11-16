@@ -5,7 +5,13 @@ description: >-
   engage with. Use when the user says "plan my week", "what should I post",
   "content calendar", "I have nothing to post about", or wants a posting
   schedule and an engagement list.
+  Korean requests too, such as "이번 주 계획 짜줘", "콘텐츠 캘린더", "뭐 올릴지 모르겠어".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-plan
 

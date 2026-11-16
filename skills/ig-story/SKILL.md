@@ -6,7 +6,13 @@ description: >-
   the user says "stories", "what do I post on my story", "story sequence",
   "poll idea", "I have nothing to story about", or wants to sell something
   without making a post about it.
+  Korean requests too, such as "스토리 뭐 올리지", "스토리 순서", "투표 스티커 아이디어".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-story
 

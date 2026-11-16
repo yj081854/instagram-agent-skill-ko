@@ -7,7 +7,13 @@ description: >-
   short-form video script, a hook, a voiceover, "make a reel about X", "what
   should I say in this video", or is about to record and does not have the
   first line yet.
+  Korean requests too, such as "릴스 대본 써줘", "훅 뽑아줘", "쇼츠 대본", "이 영상에서 뭐라고 말하지".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-reel
 

@@ -8,7 +8,13 @@ description: >-
   people posting in my niche", "reverse engineer this account", "build me a
   swipe file", "why is this reel doing numbers", or asks what to make next and
   has no evidence to answer with.
+  Korean requests too, such as "요즘 잘 되는 릴스 찾아줘", "떡상한 릴스", "내 분야 트렌드", "스와이프 파일 만들어줘".
 ---
+
+> **한국어판 안내 (Korean edition)**
+> - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
+> - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
+> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
 
 # ig-viral
 
