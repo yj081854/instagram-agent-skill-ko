@@ -23,11 +23,20 @@ Instagram shows it to. Trust the retention graph over this script.
 
 Each check returns 0 to 100. Higher is better.
 
+Korean hooks get the same five checks with Korean word lists: length is timed
+by syllable (about 5.5 Hangul syllables a second, so a Korean syllable counts
+as half an English word), and stakes, openers and who the line is aimed at are
+read from Korean endings and particles. Any line with Hangul in it is scored
+the Korean way; English lines are scored exactly as before. The Korean lists
+are hand-written, not fitted on Korean data, so the AUC figures above are for
+English only. Treat a Korean score as a checklist, not a measurement.
+
 Usage
   python3 hookscore.py hooks.txt              # one hook per line, ranked
   python3 hookscore.py --hook "I lost $18,000 on one missing contract."
   pbpaste | python3 hookscore.py -
   python3 hookscore.py hooks.txt --json
+  python3 hookscore.py --hook "월급 300만원으로 1년에 천만원 모은 방법"
 """
 
 import argparse
@@ -106,7 +115,59 @@ DEALBREAKERS = [
      "Hashtag in the hook. Hashtags belong at the bottom of the caption, if anywhere."),
     (EMOJI_RE,
      "Emoji in the hook. On-screen text at hook size has room for words or for an emoji, not both."),
+    (re.compile(r"^\s*(?:스크롤\s?(?:멈춰|멈추)|넘기지\s?마)"),
+     "Opens with \"스크롤 멈춰\". Asking for attention proves you have not earned it."),
+    (re.compile(r"(?:이번|오늘|이)\s?영상(?:에서|은|에선)|알려\s?드릴게|보여\s?드릴게|소개해\s?드릴게"),
+     "Video preamble (\"이번 영상에서\", \"보여드릴게요\"). Delete it and open on the payoff."),
+    (re.compile(r"^\s*(?:안녕|여러분\s?안녕|반가워|반갑습니다)"),
+     "Greeting (\"안녕하세요\"). Nobody came to the feed to be greeted."),
 ]
+
+
+# --- Korean ---------------------------------------------------------------
+HANGUL_RE = re.compile(r"[가-힣]")
+KO_SYLLABLES_PER_WORD = 2.0   # 330 syllables a minute against 165 words a minute
+
+# Money and quantity words. Digits ("3만원", "30일") are caught by NUMBER_RE.
+KO_CONCRETE_RE = re.compile(
+    r"[일이삼사오육칠팔구십백천]\s?(?:억|만\s?원|천\s?원)"
+    r"|퍼센트|연봉|월급|매출|순수익|수익|월세|대출|적자|흑자|절반"
+    r"|(?:두|세|네|열)\s?배|하루|일주일|한\s?달|일\s?년"
+    r"|(?:한|두|세|네|다섯|열)\s?(?:명|개월|시간|번)")
+
+# Tension, cost, negation. Korean puts negation and loss in endings and stems,
+# so these are matched inside words, not as whole words.
+KO_STAKES = [
+    "그만", "멈춰", "절대", "실수", "망했", "망하", "망한", "잃", "손해", "날렸", "날린",
+    "날려", "실패", "아무도", "아무것도", "안 ", "안돼", "안 돼", "못 ", "못해", "않",
+    "없", "말고", "마세요", "마라", "지 마", "지마", "속았", "사기", "비밀", "진실",
+    "숨겨", "몰래", "후회", "최악", "금지", "불법", "위험", "경고", "문제", "대신",
+    "하지만", "근데", "그런데", "오히려", "아직도", "이미", "공짜", "무료", "해고",
+    "퇴사", "잘렸", "삭제", "지웠", "처음", "전에", "낭비", "버렸", "틀렸", "틀린",
+    "착각", "모르", "몰랐", "제발", "왜 ", "까지",
+]
+
+KO_WEAK_OPENERS = [
+    "안녕", "여러분", "오늘은", "오늘 ", "자 ", "자,", "음", "어 ", "그래서", "일단",
+    "사실", "솔직히", "저는", "제가", "이번 영상", "이번엔", "이 영상", "혹시", "다들",
+    "많은 분들", "요즘", "그냥", "아 ",
+]
+
+KO_YOU = ("너는", "너도", "너의", "너가", "너한테", "너만", "니가", "네가", "당신",
+          "여러분", "님들", "자기", "니 ", "네 ")
+KO_YOU_EXACT = {"너", "니", "너희", "님"}
+KO_IMPERATIVE_ENDINGS = ("세요", "마세요", "해라", "하라", "해봐", "봐요", "마라",
+                         "하지마", "말자", "하자", "해", "봐", "줘", "가져가", "저장")
+KO_FIRST_PERSON = ("나는", "내가", "나도", "저는", "제가", "저도", "우리", "나한테", "저한테")
+KO_FIRST_EXACT = {"나", "내", "저", "제"}
+
+
+def is_korean(text):
+    return len(HANGUL_RE.findall(text)) >= 2
+
+
+def ko_syllables(text):
+    return len(HANGUL_RE.findall(text))
 
 
 def clamp(n):
@@ -120,6 +181,8 @@ def words(text):
 
 def check_length(text):
     """A hook has to land before the thumb moves. Roughly two seconds."""
+    if is_korean(text):
+        return check_length_ko(text)
     w = words(text)
     n = len(w)
     secs = n / 2.75                      # ~165 words per minute, spoken
@@ -135,12 +198,41 @@ def check_length(text):
     return clamp(score), f"{n} words, {chars} chars, ~{secs:.1f}s spoken (want 5-12 words)"
 
 
+def check_length_ko(text):
+    """Same two-second budget, counted in syllables. 10-24 syllables is the
+    spoken length of 5-12 English words."""
+    syl = ko_syllables(text)
+    other = len([t for t in words(text) if not HANGUL_RE.search(t)])
+    n = syl / KO_SYLLABLES_PER_WORD + other       # in English-word time
+    secs = n / 2.75
+    chars = len(text.strip())
+    if 5 <= n <= 12:
+        score = 100.0
+    elif n < 5:
+        score = clamp(100 - (5 - n) * 20)
+    else:
+        score = clamp(100 - (n - 12) * 11)
+    if chars > 40:                       # two lines of big Korean on-screen text
+        score -= 12
+    return clamp(score), (f"{syl} Korean syllables, {chars} chars, ~{secs:.1f}s spoken "
+                          "(want 10-24 syllables)")
+
+
+def ko_hits(text, table):
+    """Korean markers found anywhere in the line, padded so a trailing space
+    entry ("안 ", "못 ") also matches at the end."""
+    padded = f" {text.strip()} "
+    return sorted({m.strip() for m in table if m in padded})
+
+
 def check_specificity(text):
     """One concrete thing beats three abstract ones."""
     nums = [n.strip() for n in NUMBER_RE.findall(text) if n.strip()]
     propers = set(PROPER_RE.findall(text))
     low = [w.lower().strip("'’") for w in words(text)]
     spoken = [w for w in low if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
+    if is_korean(text):
+        spoken += [m.replace(" ", "") for m in KO_CONCRETE_RE.findall(text)]
     hits = len(nums) + len(propers) + len(spoken)
     score = 15.0 if hits == 0 else clamp(45 + hits * 30)
     found = ", ".join(nums[:2] + sorted(propers)[:2] + spoken[:2])
@@ -153,6 +245,8 @@ def check_stakes(text):
     w = [x.lower().strip("'’") for x in words(text)]
     hits = [x for x in w if x in STAKES]
     markers = sorted(set(hits))
+    if is_korean(text):
+        markers = sorted(set(markers) | set(ko_hits(text, KO_STAKES)))
     if re.search(r"\$\s?\d", text):
         markers.append("a price")
     n = len(markers)
@@ -162,8 +256,38 @@ def check_stakes(text):
     return clamp(score), detail
 
 
+def check_frontload_ko(text):
+    """Same idea, counted in Korean words (space-separated chunks)."""
+    chunks = text.split()
+    if not chunks:
+        return 0.0, "empty"
+    start = text.lstrip()
+    hit_opener = next((o.strip(" ,") for o in KO_WEAK_OPENERS if start.startswith(o)), None)
+    penalty = 30 if hit_opener else 0
+    payload = None
+    for i, chunk in enumerate(chunks):
+        low = chunk.lower().strip("'’.,!?")
+        if (ko_hits(chunk, KO_STAKES) or KO_CONCRETE_RE.search(chunk)
+                or NUMBER_RE.match(chunk) or low in STAKES or low in SPOKEN_NUMBERS
+                or low in MONEY_WORDS or (i and PROPER_RE.match(chunk))):
+            payload = i
+            break
+    if payload is None:
+        base, where = 30.0, "no payload word anywhere in the line"
+    elif payload <= 3:
+        base, where = 100.0, f"payload at word {payload + 1}"
+    elif payload <= 6:
+        base, where = 70.0, f"payload at word {payload + 1}, could move forward"
+    else:
+        base, where = 40.0, f"payload at word {payload + 1}, too late"
+    detail = where + (f"; weak opener \"{hit_opener}\"" if hit_opener else "")
+    return clamp(base - penalty), detail
+
+
 def check_frontload(text):
     """The interesting word cannot be in position nine."""
+    if is_korean(text):
+        return check_frontload_ko(text)
     w = words(text)
     if not w:
         return 0.0, "empty"
@@ -197,8 +321,28 @@ def check_frontload(text):
     return clamp(base - penalty), detail
 
 
+def check_address_ko(text):
+    chunks = [c.strip("'’.,!?~") for c in text.split()]
+    padded = f" {text.strip()} "
+    if any(c in KO_YOU_EXACT for c in chunks) or any(f" {y}" in padded for y in KO_YOU):
+        return 100.0, "speaks to the viewer"
+    imp = next((c for c in chunks if c.endswith(KO_IMPERATIVE_ENDINGS)), None)
+    if imp:
+        return 90.0, f"imperative (\"{imp}\")"
+    if any(c in KO_FIRST_EXACT for c in chunks) or any(f" {f}" in padded for f in KO_FIRST_PERSON):
+        return 70.0, "first person, no viewer named"
+    if re.search(r"\b(you|your|i|my|me|we|our)\b", text.lower()):
+        return 70.0, "English pronoun only"
+    # Korean drops "I": "배달앱 지웠더니 ... 남았어요" is a first-person story.
+    if re.search(r"[았었했였]", text):
+        return 70.0, "first person implied (past-tense story, no viewer named)"
+    return 35.0, "third person, nobody in the room"
+
+
 def check_address(text):
     """Aimed at one viewer, or floating in the air."""
+    if is_korean(text):
+        return check_address_ko(text)
     low = text.lower()
     w = [x.lower().strip("'’") for x in words(text)]
     if re.search(r"\b(you|your|you're|youre|yourself)\b", low):

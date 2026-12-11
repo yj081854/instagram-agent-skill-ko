@@ -13,7 +13,7 @@ description: >-
 > **한국어판 안내 (Korean edition)**
 > - Write the output in the language and speech register set in `~/.claude/instagram/voice.md` (default: Korean). Keep command names, file names and hook formula ids as they are.
 > - On Windows, run the bundled scripts with `python`, not `python3` (`python3` is often a Microsoft Store shortcut there).
-> - The bundled scorers (`hookscore.py`, `beats.py`, `caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are tuned on English word lists. On Korean text treat their numbers as a loose hint, and judge Korean hooks by formula and by reading them out loud.
+> - `beats.py` and `hookscore.py` in this folder read Korean: `beats.py` times Hangul by syllable (`--spm`, default 330 a minute; ask a slow speaker to use 280-300), and `hookscore.py` scores Korean hooks with Korean stakes, openers and endings. The Korean hook lists are hand-written, not fitted on data, so treat a Korean hook score as a checklist and still read the line out loud. The other bundled scorers (`caption.py`, `detect.py`, `humanize.py`, `swipe.py`) are still tuned on English word lists.
 
 # ig-reel
 
@@ -90,7 +90,7 @@ separate list with timings, and then:
 ```
 REEL READY
 hook:       #3 Nobody Tells You, scored 86 STRONG
-length:     28.4s across 9 beats at 165 wpm
+length:     28.4s across 9 beats at 165 wpm (Korean: at 330 spm)
 on-screen:  6 cards
 humanizer:  4 artefacts stripped, human score 81 PASS
 caption:    run /ig-caption next
